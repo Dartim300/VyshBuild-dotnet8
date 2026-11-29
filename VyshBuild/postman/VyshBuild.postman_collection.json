@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "ВышBuild · API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Сдать green.zip",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Анна",
+              "type": "text"
+            },
+            {
+              "key": "assignment",
+              "value": "HW3",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/green.zip"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              " const report = pm.response.json();",
+              " pm.collectionVariables.set(\"id\", report.submission.id);",
+              " pm.test(\"Вердикт\", () => pm.expect(report.success).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Сдать red.zip",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Анна",
+              "type": "text"
+            },
+            {
+              "key": "assignment",
+              "value": "HW3",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/red.zip"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              " const report = pm.response.json();",
+              " pm.collectionVariables.set(\"id\", report.submission.id);",
+              " pm.test(\"Вердикт\", () => pm.expect(report.success).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Отчёт",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/reports/{{id}}"
+      }
+    },
+    {
+      "name": "Карточка (Preview)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/reports/{{id}}/card"
+      }
+    },
+    {
+      "name": "Сводка",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/assignments/HW3/reports"
+      }
+    },
+    {
+      "name": "Повтор проверки",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/submissions/{{id}}/retry"
+      }
+    },
+    {
+      "name": "Доступность Gateway",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health"
+      }
+    }
+  ]
+}

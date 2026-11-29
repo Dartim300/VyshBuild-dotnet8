@@ -1,0 +1,26 @@
+services:
+  store:
+    build:
+      context: .
+      dockerfile: src/Store/Dockerfile
+    volumes:
+      - artifacts:/data
+  analyze:
+    build:
+      context: .
+      dockerfile: src/Analyze/Dockerfile
+    volumes:
+      - reports:/data
+  gateway:
+    build:
+      context: .
+      dockerfile: src/Gateway/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [store, analyze]
+    volumes:
+      - submissions:/data
+volumes:
+  artifacts:
+  reports:
+  submissions:
